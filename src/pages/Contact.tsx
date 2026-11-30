@@ -6,11 +6,15 @@ import {
   ShieldCheck,
   Send,
   CheckCircle,
-  ArrowRight
+  ArrowRight,
+  Linkedin,
+  Instagram,
+  Facebook,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import confetti from 'canvas-confetti';
 import { ImageWithFallback } from '../components/premium/ImageWithFallback';
+import { SOCIAL_LINKS } from '../data/content/social';
 import {
   DINQ_PHONE_DISPLAY,
   DINQ_EMAIL,
@@ -147,6 +151,33 @@ export const Contact: React.FC = () => {
                 <address className="not-italic text-sm text-[#302019] font-light leading-relaxed max-w-[200px]">
                   {DINQ_OFFICE_ADDRESS}
                 </address>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E7D0B8] bg-white/70 p-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#DDAA42] mb-2">
+                Follow the journey
+              </p>
+              <p className="text-[13px] text-[#78685E] font-light leading-relaxed mb-5">
+                Find us on social for travel inspiration and stories from Ethiopia.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SOCIAL_LINKS.map(({ name, href }) => {
+                  const Icon = name === 'LinkedIn' ? Linkedin : name === 'Instagram' ? Instagram : Facebook;
+                  return (
+                    <a
+                      key={name}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Follow Dinq on ${name}`}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#E7D0B8] px-3.5 py-2 text-xs font-medium text-[#302019] transition-colors hover:border-[#DDAA42] hover:bg-[#DDAA42]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DDAA42]"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {name}
+                    </a>
+                  );
+                })}
               </div>
             </div>
 

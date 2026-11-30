@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react';
+import { Phone, Mail, MapPin, ArrowUpRight, Linkedin, Instagram, Facebook } from 'lucide-react';
 import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import { FOOTER_SECTIONS } from '../../data/content/navigation';
+import { SOCIAL_LINKS } from '../../data/content/social';
 import { DINQ_PHONE_DISPLAY, DINQ_EMAIL, DINQ_OFFICE_ADDRESS, waLink } from '../../lib/whatsapp';
 
 export const Footer: React.FC = () => {
@@ -55,6 +56,30 @@ export const Footer: React.FC = () => {
                 <ArrowUpRight className="h-3 w-3" />
               </a>
             </div>
+
+            <nav aria-label="Social media" className="pt-2">
+              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C88A2E]">
+                Find us online
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SOCIAL_LINKS.map(({ name, href }) => {
+                  const Icon = name === 'LinkedIn' ? Linkedin : name === 'Instagram' ? Instagram : Facebook;
+                  return (
+                    <a
+                      key={name}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Dinq Tour on ${name}`}
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-[#E7E1D7]/75 transition-colors hover:border-[#C88A2E]/60 hover:bg-[#C88A2E]/10 hover:text-[#FAF7F2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF7A]"
+                    >
+                      <Icon className="h-3.5 w-3.5 text-[#D4AF7A]" aria-hidden="true" />
+                      {name}
+                    </a>
+                  );
+                })}
+              </div>
+            </nav>
           </div>
 
           {/* Navigation Columns */}
