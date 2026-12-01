@@ -1,7 +1,7 @@
 /**
  * Dinq Tour, Travel & Events — SEO & Meta Tag Manager
  */
-export function updatePageMeta(title: string, description: string, path: string = ''): void {
+export function updatePageMeta(title: string, description: string, path: string = '', image?: string): void {
   // Title
   const fullTitle = title.includes('Dinq') ? title : `${title} — Dinq Tour, Travel & Events`;
   document.title = fullTitle;
@@ -23,6 +23,24 @@ export function updatePageMeta(title: string, description: string, path: string 
 
   const ogDesc = document.querySelector('meta[property="og:description"]');
   if (ogDesc) ogDesc.setAttribute('content', description);
+
+  const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+  if (twitterTitle) twitterTitle.setAttribute('content', fullTitle);
+
+  const twitterDesc = document.querySelector('meta[name="twitter:description"]');
+  if (twitterDesc) twitterDesc.setAttribute('content', description);
+
+  if (image) {
+    const ogImage = document.querySelector('meta[property="og:image"]') || document.createElement('meta');
+    ogImage.setAttribute('property', 'og:image');
+    ogImage.setAttribute('content', image);
+    if (!ogImage.parentElement) document.head.appendChild(ogImage);
+
+    const twitterImage = document.querySelector('meta[name="twitter:image"]') || document.createElement('meta');
+    twitterImage.setAttribute('name', 'twitter:image');
+    twitterImage.setAttribute('content', image);
+    if (!twitterImage.parentElement) document.head.appendChild(twitterImage);
+  }
 
   // Canonical
   let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;

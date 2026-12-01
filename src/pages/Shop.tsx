@@ -1,10 +1,11 @@
 // src/pages/Shop.tsx
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import {
   ShoppingBag, Search, Footprints, Shirt, Shield, Tent, HeartPulse,
   Camera, Flame, Award, Gift, X, Plus, Minus, Check, Star, Heart, Eye, Sparkles,
   Truck, ShieldCheck, ChevronLeft, ChevronRight, SlidersHorizontal, PackageCheck, ArrowUpRight,
-  CreditCard, Lock
+  CreditCard, Lock, ArrowLeft, Share2, BadgeCheck
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import { collection, getDocs } from 'firebase/firestore';
@@ -63,6 +64,7 @@ const normalizeCategoryId = (rawCategory?: string): string => {
 
 interface ProductItem {
   id: string;
+  slug?: string;
   name: string;
   categoryId: string;
   categoryName: string;
@@ -82,6 +84,165 @@ interface ProductItem {
   status?: string;
 }
 
+interface ProductDetailsProps {
+  product: ProductItem;
+  products: ProductItem[];
+  onAddToCart: (product: ProductItem, mode: 'buy' | 'rent', size?: string) => void;
+  cartCount: number;
+  cartTotal: number;
+  checkoutUrl: string;
+}
+
+const ProductDetails: React.FC<ProductDetailsProps> = ({ product, products, onAddToCart, cartCount, cartTotal, checkoutUrl }) => {
+  const [selectedSize, setSelectedSize] = useState(product.sizes[0] || 'Standard');
+  const [mode, setMode] = useState<'buy' | 'rent'>('buy');
+  const [shareStatus, setShareStatus] = useState('');
+  const isOutOfStock = product.stockStatus === 'Out of Stock' || product.status === 'Out of Stock';
+  const isLowStock = product.stockStatus === 'Low Stock' || product.status === 'Low Stock';
+  const relatedProducts = products
+    .filter((item) => item.id !== product.id && item.categoryId === product.categoryId)
+    .slice(0, 3);
+
+  useEffect(() => {
+    const description = product.description || `${product.name} from the Dinq Ethiopia expedition shop.`;
+    const path = `/shop/${encodeURIComponent(product.slug || product.id)}`;
+    updatePageMeta(`${product.name} | ${product.categoryName}`, description, path, product.image);
+  }, [product]);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.name, text: product.description, url });
+        setShareStatus('Product shared');
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShareStatus('Link copied to clipboard');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      setShareStatus('Unable to share this link. Copy the page URL from your browser.');
+    }
+  };
+
+  const whatsappUrl = waLink(`Hello Dinq Shop! I'm interested in "${product.name}" (${mode === 'rent' ? 'rent' : 'purchase'}).`);
+
+  return (
+    <div className="min-h-screen bg-[#FAF4EB] text-[#302019]">
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-28 sm:px-6 sm:pt-40 lg:px-8">
+        <Link to="/shop" className="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#78685E] transition-colors hover:text-[#D95F49]">
+          <ArrowLeft className="h-4 w-4" /> Back to the outfitter
+        </Link>
+
+        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div className="relative min-h-[420px] overflow-hidden rounded-[2rem] bg-[#1A130F] shadow-[0_30px_80px_rgba(48,32,25,0.16)] sm:min-h-[620px]">
+            <ImageWithFallback src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
+            <span className="absolute left-5 top-5 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
+              {product.categoryName}
+            </span>
+            <button type="button" onClick={handleShare} className="absolute right-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#302019]">
+              <Share2 className="h-4 w-4" /> Share
+            </button>
+            <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-[#1A130F]/75 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-white backdrop-blur-md">
+              <BadgeCheck className="h-4 w-4 text-[#DDAA42]" /> Curated by Dinq expedition guides
+            </span>
+          </div>
+
+          <div className="flex flex-col justify-center py-2 lg:py-8">
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#D95F49]">{product.kicker}</span>
+              <span className="h-1 w-1 rounded-full bg-[#DDAA42]" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#302019]">
+                <Star className="h-4 w-4 fill-[#DDAA42] text-[#DDAA42]" /> {product.rating}
+                <span className="font-normal text-[#78685E]">({product.reviews} field reviews)</span>
+              </span>
+            </div>
+            <h1 className="max-w-2xl font-serif text-5xl font-semibold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">{product.name}</h1>
+            <p className="mt-7 max-w-xl text-base leading-8 text-[#78685E] sm:text-lg">
+              {product.description || `A considered choice from our ${product.categoryName.toLowerCase()} collection, selected for journeys across Ethiopia.`}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3 border-y border-[#E7D0B8] py-5 text-xs">
+              <span className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-semibold ${isOutOfStock ? 'bg-red-50 text-red-700' : isLowStock ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${isOutOfStock ? 'bg-red-600' : isLowStock ? 'bg-amber-500' : 'bg-emerald-600'}`} />
+                {isOutOfStock ? 'Currently unavailable' : isLowStock ? 'Limited availability' : 'Available to order'}
+              </span>
+              <span className="text-[#78685E]">Addis Ababa delivery available</span>
+            </div>
+
+            <div className="mt-7">
+              <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.2em] text-[#78685E]">Choose your option</span>
+              <div className="grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => setMode('buy')} className={`rounded-2xl border p-4 text-left transition-all ${mode === 'buy' ? 'border-[#302019] bg-[#302019] text-white shadow-lg' : 'border-[#E7D0B8] bg-white hover:border-[#302019]'}`}>
+                  <span className="block text-[9px] font-bold uppercase tracking-[0.18em] opacity-70">Purchase</span>
+                  <span className="mt-1 block font-serif text-3xl font-semibold">${product.buyPrice}</span>
+                </button>
+                {product.rentable && product.rentPrice ? (
+                  <button type="button" onClick={() => setMode('rent')} className={`rounded-2xl border p-4 text-left transition-all ${mode === 'rent' ? 'border-[#D95F49] bg-[#D95F49] text-white shadow-lg' : 'border-[#E7D0B8] bg-white hover:border-[#D95F49]'}`}>
+                    <span className="block text-[9px] font-bold uppercase tracking-[0.18em] opacity-70">Expedition rental</span>
+                    <span className="mt-1 block font-serif text-3xl font-semibold">${product.rentPrice}<span className="font-sans text-xs font-medium"> / day</span></span>
+                  </button>
+                ) : (
+                  <div className="flex items-center rounded-2xl border border-[#E7D0B8] bg-white px-4 text-xs text-[#78685E]">Made to keep</div>
+                )}
+              </div>
+            </div>
+
+            {product.sizes.length > 0 && (
+              <div className="mt-7">
+                <label htmlFor="product-size" className="mb-3 block text-[10px] font-bold uppercase tracking-[0.2em] text-[#78685E]">Size / configuration</label>
+                <select id="product-size" value={selectedSize} onChange={(event) => setSelectedSize(event.target.value)} className="w-full rounded-xl border border-[#E7D0B8] bg-white px-4 py-3.5 text-sm font-medium text-[#302019] outline-none transition-colors focus:border-[#D95F49]">
+                  {product.sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+                </select>
+              </div>
+            )}
+
+            <div className="mt-7 grid gap-3 sm:grid-cols-[1fr_auto]">
+              <button type="button" disabled={isOutOfStock} onClick={() => onAddToCart(product, mode, selectedSize)} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#302019] px-7 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#D95F49] disabled:cursor-not-allowed disabled:bg-[#78685E]">
+                <ShoppingBag className="h-4 w-4" /> {isOutOfStock ? 'Unavailable' : mode === 'rent' ? 'Add rental to bag' : 'Add to bag'}
+              </button>
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center justify-center rounded-full border border-[#E7D0B8] bg-white px-6 text-xs font-bold uppercase tracking-[0.12em] transition-colors hover:border-[#25D366] hover:text-[#16823b]">
+                Ask a question
+              </a>
+            </div>
+            {shareStatus && <p role="status" className="mt-3 text-xs text-[#78685E]">{shareStatus}</p>}
+
+            <div className="mt-8 grid grid-cols-3 gap-3 border-t border-[#E7D0B8] pt-6">
+              <div><span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-[#78685E]">Collection</span><span className="mt-1 block text-xs font-semibold">{product.categoryName}</span></div>
+              <div><span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-[#78685E]">Selected for</span><span className="mt-1 block text-xs font-semibold">Ethiopian journeys</span></div>
+              <div><span className="block text-[9px] font-bold uppercase tracking-[0.16em] text-[#78685E]">Service</span><span className="mt-1 block text-xs font-semibold">Guide-backed advice</span></div>
+            </div>
+          </div>
+        </div>
+
+        {relatedProducts.length > 0 && (
+          <section className="mt-24 border-t border-[#E7D0B8] pt-12">
+            <div className="mb-7 flex items-end justify-between gap-4">
+              <div><span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D95F49]">Continue exploring</span><h2 className="mt-2 font-serif text-4xl font-semibold">More from this collection</h2></div>
+              <Link to="/shop" className="hidden text-xs font-bold uppercase tracking-[0.14em] text-[#78685E] hover:text-[#D95F49] sm:block">Shop all gear <ArrowUpRight className="ml-1 inline h-4 w-4" /></Link>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedProducts.map((item) => (
+                <Link key={item.id} to={`/shop/${encodeURIComponent(item.slug || item.id)}`} className="group grid grid-cols-[112px_1fr] gap-4 rounded-2xl border border-[#E7D0B8] bg-white p-3 transition-all hover:-translate-y-1 hover:shadow-lg">
+                  <ImageWithFallback src={item.image} alt={item.name} className="h-28 w-28 rounded-xl object-cover" />
+                  <span className="flex min-w-0 flex-col justify-center"><span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#D95F49]">{item.categoryName}</span><span className="mt-1 font-serif text-xl font-semibold leading-tight group-hover:text-[#D95F49]">{item.name}</span><span className="mt-2 text-sm font-semibold">${item.buyPrice}</span></span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+      {cartCount > 0 && (
+        <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="fixed bottom-5 right-4 z-40 inline-flex items-center gap-3 rounded-full bg-[#25D366] px-5 py-3.5 text-white shadow-[0_12px_35px_rgba(0,0,0,0.22)] transition-all hover:-translate-y-1 hover:bg-[#1fb855] sm:bottom-7 sm:right-7">
+          <WhatsAppIcon className="h-5 w-5" />
+          <span className="text-left"><span className="block text-[9px] font-bold uppercase tracking-[0.14em]">{cartCount} item{cartCount === 1 ? '' : 's'} in your bag</span><span className="block text-sm font-bold">Continue · ${cartTotal}</span></span>
+        </a>
+      )}
+    </div>
+  );
+};
+
 interface CartItem {
   product: ProductItem;
   mode: 'buy' | 'rent';
@@ -90,6 +251,7 @@ interface CartItem {
 }
 
 export const Shop: React.FC = () => {
+  const { productId } = useParams<{ productId: string }>();
   const [activeFilter, setActiveFilter] = useState<'All' | 'Gear' | 'Collections' | 'Gifts'>('All');
   const [activeCategoryId, setActiveCategoryId] = useState<string>('all');
   const [acquisitionMode, setAcquisitionMode] = useState<'all' | 'rent' | 'buy'>('all');
@@ -127,6 +289,7 @@ export const Shop: React.FC = () => {
   }, []);
 
   const [liveProducts, setLiveProducts] = useState<ProductItem[]>(staticProducts);
+  const [inventoryReady, setInventoryReady] = useState(false);
 
   useEffect(() => {
     updatePageMeta('Expedition Outfitter & Gear Shop', 'Shop or rent field-tested gear.', '/shop');
@@ -151,6 +314,7 @@ export const Shop: React.FC = () => {
               const nextRentPrice = dbItem.rentPrice !== undefined ? Number(dbItem.rentPrice) || null : merged[existingIdx].rentPrice;
               merged[existingIdx] = {
                 ...merged[existingIdx],
+                slug: dbItem.slug || dbItem.id,
                 categoryId: dbItem.category || dbItem.categoryId ? resolvedCatId : merged[existingIdx].categoryId,
                 categoryName: matchedCatObj?.name || dbItem.categoryName || dbItem.category || merged[existingIdx].categoryName,
                 buyPrice: Number(dbItem.price ?? dbItem.buyPrice) || merged[existingIdx].buyPrice,
@@ -158,6 +322,8 @@ export const Shop: React.FC = () => {
                 rentable: dbItem.rentable !== undefined ? Boolean(dbItem.rentable) : Boolean(nextRentPrice),
                 image: dbItem.image || dbItem.coverImage || merged[existingIdx].image,
                 description: dbItem.description || merged[existingIdx].description,
+                sizes: Array.isArray(dbItem.sizes) && dbItem.sizes.length ? dbItem.sizes : merged[existingIdx].sizes,
+                stockStatus: dbItem.stockStatus || (['In Stock', 'Low Stock', 'Out of Stock'].includes(dbItem.status) ? dbItem.status : merged[existingIdx].stockStatus),
                 createdAt: dbItem.createdAt || merged[existingIdx].createdAt,
                 updatedAt: dbItem.updatedAt || merged[existingIdx].updatedAt,
                 status: dbItem.status || merged[existingIdx].status,
@@ -166,6 +332,7 @@ export const Shop: React.FC = () => {
               const nextRentPrice = dbItem.rentPrice ? Number(dbItem.rentPrice) : null;
               merged.push({
                 id: dbItem.id,
+                slug: dbItem.slug || dbItem.id,
                 name: dbItem.name || 'New Gear',
                 categoryId: resolvedCatId,
                 categoryName: matchedCatObj?.name || dbItem.category || 'Expedition Gear',
@@ -182,13 +349,15 @@ export const Shop: React.FC = () => {
                 createdAt: dbItem.createdAt,
                 updatedAt: dbItem.updatedAt,
                 status: dbItem.status,
-              } as ProductItem);
+              });
             }
           });
           return merged.filter(p => p.status !== 'Draft' && p.status !== 'Deleted');
         });
       } catch (error) {
         console.error("Firebase Sync Error:", error);
+      } finally {
+        setInventoryReady(true);
       }
     };
     fetchDashboardEdits();
@@ -435,6 +604,24 @@ export const Shop: React.FC = () => {
     return waLink(`Hello Dinq Expedition Outfitters! I would like to reserve/order the following gear:\n\n${lines.join('\n')}\n\n*Estimated Total:* $${cartTotal} USD\nPlease confirm availability.`);
   };
 
+  if (productId) {
+    if (!inventoryReady) {
+      return <div className="flex min-h-[70vh] items-center justify-center bg-[#FAF4EB] text-sm font-medium text-[#78685E]">Loading product details…</div>;
+    }
+    const product = liveProducts.find((item) => item.id === productId || item.slug === productId);
+    if (!product) {
+      return (
+        <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#FAF4EB] px-6 text-center">
+          <ShoppingBag className="mb-5 h-10 w-10 text-[#D95F49]" />
+          <h1 className="font-serif text-4xl font-semibold text-[#302019]">Product not found</h1>
+          <p className="mt-3 max-w-md text-sm leading-6 text-[#78685E]">This item may have been removed or its link may have changed. Explore the shop to find something for your next journey.</p>
+          <Link to="/shop" className="mt-7 rounded-full bg-[#302019] px-6 py-3 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#D95F49]">Return to the shop</Link>
+        </div>
+      );
+    }
+    return <ProductDetails product={product} products={liveProducts} onAddToCart={addToCart} cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} cartTotal={cartTotal} checkoutUrl={generateCartWhatsAppLink()} />;
+  }
+
   return (
     <div className="w-full bg-[#FAF4EB] text-[#302019] min-h-screen selection:bg-[#DDAA42] selection:text-[#18110D]">
       <PageHero
@@ -672,8 +859,10 @@ export const Shop: React.FC = () => {
                 return (
                   <div key={product.id} className="group bg-white rounded-[24px] overflow-hidden border border-[#E7D0B8]/80 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between hover:-translate-y-1">
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#1A130F]">
-                      <ImageWithFallback src={product.image} alt={product.name} className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-110" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15 opacity-60 group-hover:opacity-80 transition-opacity" />
+                      <Link to={`/shop/${encodeURIComponent(product.slug || product.id)}`} aria-label={`View details for ${product.name}`} className="absolute inset-0">
+                        <ImageWithFallback src={product.image} alt={product.name} className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-110" />
+                      </Link>
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15 opacity-60 group-hover:opacity-80 transition-opacity" />
 
                       <div className="absolute top-4 left-4 right-4 flex items-start justify-between gap-2">
                         <div className="flex flex-col gap-1.5">
@@ -713,7 +902,9 @@ export const Shop: React.FC = () => {
                           <span className="font-bold uppercase tracking-wider text-[#D95F49]">{product.categoryName}</span>
                           <span className="inline-flex items-center gap-1 font-semibold text-[#302019]"><Star className="h-3.5 w-3.5 fill-[#DDAA42] text-[#DDAA42]" />{product.rating} <span className="text-[#78685E] font-normal">({product.reviews})</span></span>
                         </div>
-                        <h3 onClick={() => { setQuickViewProduct(product); setSelectedSize(product.sizes[0]); setSelectedMode('buy'); }} className="font-serif text-lg font-semibold text-[#302019] group-hover:text-[#D95F49] transition-colors leading-snug cursor-pointer line-clamp-2">{product.name}</h3>
+                        <h3 className="font-serif text-lg font-semibold text-[#302019] group-hover:text-[#D95F49] transition-colors leading-snug line-clamp-2">
+                          <Link to={`/shop/${encodeURIComponent(product.slug || product.id)}`}>{product.name}</Link>
+                        </h3>
                       </div>
 
                       <div className="mt-5 pt-4 border-t border-[#E7D0B8]/60 flex items-end justify-between">

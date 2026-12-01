@@ -180,6 +180,7 @@ export default function App() {
               <Route path="/kundudo-babile" element={<KundudoBabile />} />
               <Route path="/signature-routes" element={<SignatureRoutes />} />
               <Route path="/journeys/:slug" element={<ProgrammePage />} />
+              <Route path="/shop/:productId" element={<Shop />} />
               <Route path="/shop" element={<Shop />} />
 
               {/* Unified About page */}
