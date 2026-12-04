@@ -44,6 +44,7 @@ export const ShopManager: React.FC = () => {
             id: `${cat.id}-${idx}`,
             name: item,
             category: cat.name,
+            image: cat.image,
             price: 50 + (idx * 15) % 80,
             rentPrice: 8,
             stock: 25,
@@ -55,9 +56,20 @@ export const ShopManager: React.FC = () => {
       dbData.forEach(dbItem => {
         const existingIdx = staticProds.findIndex(p => p.name === dbItem.name || p.id === dbItem.id);
         if (existingIdx > -1) {
-          staticProds[existingIdx] = { ...staticProds[existingIdx], ...dbItem };
+          staticProds[existingIdx] = {
+            ...staticProds[existingIdx],
+            ...dbItem,
+            image: dbItem.image || dbItem.coverImage || staticProds[existingIdx].image
+          };
         } else {
-          staticProds.push(dbItem);
+          const category = String(dbItem.categoryId || dbItem.category || '').trim().toLowerCase();
+          const categoryImage = SHOP_CATEGORIES.find(
+            item => item.id === category.replace(/[^a-z0-9]+/g, '-') || item.name.toLowerCase() === category
+          )?.image;
+          staticProds.push({
+            ...dbItem,
+            image: dbItem.image || dbItem.coverImage || categoryImage || ''
+          });
         }
       });
 
