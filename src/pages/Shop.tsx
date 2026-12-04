@@ -8,7 +8,7 @@ import {
   CreditCard, Lock, ArrowLeft, Share2, BadgeCheck
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../admin/lib/firebase';
 import { PageHero } from '../components/premium/PageHero';
 import { CTABand } from '../components/premium/CTABand';
@@ -296,9 +296,8 @@ export const Shop: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const fetchDashboardEdits = async () => {
+    const unsubscribe = onSnapshot(collection(db, 'products'), querySnapshot => {
       try {
-        const querySnapshot = await getDocs(collection(db, 'products'));
         const dbData = querySnapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) }));
 
         setLiveProducts(() => {
@@ -359,8 +358,12 @@ export const Shop: React.FC = () => {
       } finally {
         setInventoryReady(true);
       }
-    };
-    fetchDashboardEdits();
+    }, error => {
+      console.error("Firebase Sync Error:", error);
+      setInventoryReady(true);
+    });
+
+    return unsubscribe;
   }, [staticProducts]);
 
   const [cart, setCart] = useState<CartItem[]>([]);

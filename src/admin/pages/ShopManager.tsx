@@ -120,6 +120,8 @@ export const ShopManager: React.FC = () => {
 
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadingImage) return;
+
     try {
       const slug = formData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
       const docId = editingProd ? (editingProd.slug || editingProd.id) : slug;
@@ -315,7 +317,7 @@ export const ShopManager: React.FC = () => {
                     <label className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer transition-colors">
                       {uploadingImage ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5 text-blue-600" />}
                       <span>{uploadingImage ? 'Uploading...' : 'Upload from Computer'}</span>
-                      <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                      <input type="file" accept="image/*" onChange={handleFileChange} disabled={uploadingImage} className="hidden" />
                     </label>
                   </div>
                 </div>
@@ -330,7 +332,9 @@ export const ShopManager: React.FC = () => {
               </div>
               <div className="pt-4 flex items-center justify-end gap-3">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-                <button type="submit" className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold uppercase tracking-wider hover:bg-slate-800">Save & Sync</button>
+                <button type="submit" disabled={uploadingImage} className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold uppercase tracking-wider hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
+                  {uploadingImage ? 'Uploading Image...' : 'Save & Sync'}
+                </button>
               </div>
             </form>
           </div>
