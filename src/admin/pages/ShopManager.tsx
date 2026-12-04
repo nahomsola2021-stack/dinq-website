@@ -4,6 +4,7 @@ import { Plus, Search, ShoppingBag, Edit3, Trash2, Loader2, Image as ImageIcon, 
 import { collection, getDocs, doc, deleteDoc, setDoc } from 'firebase/firestore';
 import { db, uploadToCloudinary } from '../lib/firebase';
 import { SHOP_CATEGORIES } from '../../data/content/shop';
+import { CATEGORY_VISUALS } from '../../data/content/shopVisuals';
 
 const ITEMS_PER_PAGE = 8;
 
@@ -39,12 +40,13 @@ export const ShopManager: React.FC = () => {
 
       let staticProds: any[] = [];
       SHOP_CATEGORIES.forEach(cat => {
+        const visual = CATEGORY_VISUALS[cat.id];
         cat.items.forEach((item, idx) => {
           staticProds.push({
             id: `${cat.id}-${idx}`,
             name: item,
             category: cat.name,
-            image: cat.image,
+            image: visual.itemImages[idx % visual.itemImages.length] || visual.heroImage,
             price: 50 + (idx * 15) % 80,
             rentPrice: 8,
             stock: 25,
@@ -63,12 +65,12 @@ export const ShopManager: React.FC = () => {
           };
         } else {
           const category = String(dbItem.categoryId || dbItem.category || '').trim().toLowerCase();
-          const categoryImage = SHOP_CATEGORIES.find(
+          const categoryId = SHOP_CATEGORIES.find(
             item => item.id === category.replace(/[^a-z0-9]+/g, '-') || item.name.toLowerCase() === category
-          )?.image;
+          )?.id;
           staticProds.push({
             ...dbItem,
-            image: dbItem.image || dbItem.coverImage || categoryImage || ''
+            image: dbItem.image || dbItem.coverImage || CATEGORY_VISUALS[categoryId || '']?.heroImage || ''
           });
         }
       });
