@@ -107,6 +107,7 @@ const renderPreview = (product: ProductPreview): string => {
   try {
     const candidate = new URL(product.image || image, SITE_URL);
     if (candidate.protocol === 'http:' || candidate.protocol === 'https:') {
+      candidate.searchParams.set('v', '2');
       image = candidate.href;
     }
   } catch {

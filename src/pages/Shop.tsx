@@ -17,6 +17,7 @@ import { SHOP_CATEGORIES } from '../data/content/shop';
 import { CATEGORY_VISUALS } from '../data/content/shopVisuals';
 import { updatePageMeta } from '../lib/seo';
 import { waLink } from '../lib/whatsapp';
+import { addImageVersion } from '../lib/imageUrl';
 
 const GEAR_CATEGORY_IDS = [
   'footwear', 'outdoor-clothing', 'backpacks-bags', 'trekking-equipment',
@@ -94,7 +95,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({ product, products, onAd
   useEffect(() => {
     const description = product.description || `${product.name} from the Dinq Ethiopia expedition shop.`;
     const path = `/shop/${encodeURIComponent(product.slug || product.id)}`;
-    updatePageMeta(`${product.name} | ${product.categoryName}`, description, path, product.image);
+    updatePageMeta(`${product.name} | ${product.categoryName}`, description, path, addImageVersion(product.image));
   }, [product]);
 
   const handleShare = async () => {
@@ -124,7 +125,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({ product, products, onAd
 
         <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div className="relative min-h-[420px] overflow-hidden rounded-[2rem] bg-[#1A130F] shadow-[0_30px_80px_rgba(48,32,25,0.16)] sm:min-h-[620px]">
-            <ImageWithFallback src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-cover" />
+            <ImageWithFallback src={addImageVersion(product.image)} alt={product.name} className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
             <span className="absolute left-5 top-5 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
               {product.categoryName}
@@ -851,7 +852,7 @@ export const Shop: React.FC = () => {
                   <div key={product.id} className="group bg-white rounded-[24px] overflow-hidden border border-[#E7D0B8]/80 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between hover:-translate-y-1">
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#1A130F]">
                       <Link to={`/shop/${encodeURIComponent(product.slug || product.id)}`} aria-label={`View details for ${product.name}`} className="absolute inset-0">
-                        <ImageWithFallback src={product.image} alt={product.name} className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-110" />
+                        <ImageWithFallback src={addImageVersion(product.image)} alt={product.name} className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-110" />
                       </Link>
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15 opacity-60 group-hover:opacity-80 transition-opacity" />
 
@@ -999,7 +1000,7 @@ export const Shop: React.FC = () => {
           <div className="relative w-full max-w-4xl rounded-[2.5rem] bg-[#FFF9F2] border border-[#E7D0B8] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 my-8">
             <button type="button" onClick={() => setQuickViewProduct(null)} className="absolute top-5 right-5 z-20 h-10 w-10 rounded-full bg-white/90 border border-[#E7D0B8] flex items-center justify-center text-[#302019] hover:bg-[#302019] hover:text-white transition-colors cursor-pointer shadow-md"><X className="h-5 w-5" /></button>
             <div className="relative min-h-[350px] md:min-h-[500px] bg-[#1A130F]">
-              <ImageWithFallback src={quickViewProduct.image} alt={quickViewProduct.name} className="w-full h-full object-cover" />
+              <ImageWithFallback src={addImageVersion(quickViewProduct.image)} alt={quickViewProduct.name} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
               <div className="absolute bottom-5 left-5 bg-black/70 backdrop-blur-md border border-white/20 text-[#DDAA42] text-[10px] font-bold uppercase tracking-widest px-4 py-2 rounded-full shadow-lg">{quickViewProduct.kicker}</div>
             </div>
@@ -1047,7 +1048,7 @@ export const Shop: React.FC = () => {
                   const unitPrice = item.mode === 'rent' && item.product.rentPrice ? item.product.rentPrice : item.product.buyPrice;
                   return (
                     <div key={`${item.product.id}-${item.mode}-${item.size}`} className="flex gap-4 p-4 rounded-2xl bg-white border border-[#E7D0B8] shadow-sm relative group">
-                      <ImageWithFallback src={item.product.image} alt={item.product.name} className="h-24 w-20 rounded-xl object-cover shrink-0 bg-[#1A130F]" />
+                      <ImageWithFallback src={addImageVersion(item.product.image)} alt={item.product.name} className="h-24 w-20 rounded-xl object-cover shrink-0 bg-[#1A130F]" />
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2"><h4 className="font-serif text-sm font-semibold text-[#302019] leading-snug line-clamp-2 pr-2">{item.product.name}</h4><span className="font-serif text-base font-bold text-[#302019] shrink-0">${unitPrice * item.quantity}{item.mode === 'rent' ? '/d' : ''}</span></div>
                         <div className="mt-1 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em]"><span className={`px-2.5 py-1 rounded-md ${item.mode === 'rent' ? 'bg-[#D95F49]/15 text-[#D95F49] border border-[#D95F49]/30' : 'bg-[#302019]/10 text-[#302019] border border-[#302019]/20'}`}>{item.mode}</span><span className="text-[#78685E] bg-[#FAF4EB] px-2.5 py-1 rounded-md border border-[#E7D0B8]">SZ: {item.size}</span></div>
