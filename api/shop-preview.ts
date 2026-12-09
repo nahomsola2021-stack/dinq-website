@@ -142,36 +142,30 @@ const renderPreview = (product: ProductPreview): string => {
 </html>`;
 };
 
-export default {
-  async fetch(request: Request): Promise<Response> {
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return new Response('Method not allowed', {
-        status: 405,
-        headers: { Allow: 'GET, HEAD' },
-      });
+const handleRequest = async (request: Request): Promise<Response> => {
+  const productId = new URL(request.url).searchParams.get('productId');
+  if (!productId?.trim()) {
+    return new Response('A product ID is required', { status: 400 });
+  }
+
+  try {
+    const product = await getProduct(productId);
+    if (!product) {
+      return new Response('Product not found', { status: 404 });
     }
 
-    const productId = new URL(request.url).searchParams.get('productId');
-    if (!productId?.trim()) {
-      return new Response('A product ID is required', { status: 400 });
-    }
-
-    try {
-      const product = await getProduct(productId);
-      if (!product) {
-        return new Response('Product not found', { status: 404 });
-      }
-
-      return new Response(request.method === 'HEAD' ? null : renderPreview(product), {
-        status: 200,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
-        },
-      });
-    } catch (error) {
-      console.error('Unable to generate product social preview:', error);
-      return new Response('Unable to load product preview', { status: 502 });
-    }
-  },
+    return new Response(request.method === 'HEAD' ? null : renderPreview(product), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
+      },
+    });
+  } catch (error) {
+    console.error('Unable to generate product social preview:', error);
+    return new Response('Unable to load product preview', { status: 502 });
+  }
 };
+
+export const GET = handleRequest;
+export const HEAD = handleRequest;
