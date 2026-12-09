@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/shop/:productId",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i)(facebookexternalhit|facebot|twitterbot|linkedinbot|whatsapp|telegrambot|slackbot|discordbot|skypeuripreview|pinterest|embedly)"
+        }
+      ],
+      "destination": "/api/shop-preview?productId=:productId"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
