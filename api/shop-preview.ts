@@ -1,5 +1,5 @@
-import { CATEGORY_VISUALS } from '../src/data/content/shopVisuals';
-import { SHOP_CATEGORIES } from '../src/data/content/shop';
+import { CATEGORY_VISUALS } from '../src/data/content/shopVisuals.ts';
+import { SHOP_CATEGORIES } from '../src/data/content/shop.ts';
 
 const SITE_URL = 'https://dinqethiopiatourandevent.com';
 const FIRESTORE_PROJECT_ID = 'dinq-ethiopia-tour';
