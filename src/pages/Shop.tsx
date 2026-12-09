@@ -5,7 +5,7 @@ import {
   ShoppingBag, Search, Footprints, Shirt, Shield, Tent, HeartPulse,
   Camera, Flame, Award, Gift, X, Plus, Minus, Check, Star, Heart, Eye, Sparkles,
   Truck, ShieldCheck, ChevronLeft, ChevronRight, SlidersHorizontal, PackageCheck, ArrowUpRight,
-  CreditCard, Lock, ArrowLeft, Share2, BadgeCheck
+  CreditCard, Lock, ArrowLeft, Share2, BadgeCheck, ShoppingCart
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import { collection, onSnapshot } from 'firebase/firestore';
@@ -188,7 +188,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({ product, products, onAd
 
             <div className="mt-7 grid gap-3 sm:grid-cols-[1fr_auto]">
               <button type="button" disabled={isOutOfStock} onClick={() => onAddToCart(product, mode, selectedSize)} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#302019] px-7 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#D95F49] disabled:cursor-not-allowed disabled:bg-[#78685E]">
-                <ShoppingBag className="h-4 w-4" /> {isOutOfStock ? 'Unavailable' : mode === 'rent' ? 'Add rental to bag' : 'Add to bag'}
+                <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden="true" /> {isOutOfStock ? 'Unavailable' : mode === 'rent' ? 'Add rental to bag' : 'Add to bag'}
               </button>
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center justify-center rounded-full border border-[#E7D0B8] bg-white px-6 text-xs font-bold uppercase tracking-[0.12em] transition-colors hover:border-[#25D366] hover:text-[#16823b]">
                 Ask a question
