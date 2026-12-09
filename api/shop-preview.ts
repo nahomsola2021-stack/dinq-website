@@ -5,17 +5,6 @@ const SITE_URL = 'https://dinqethiopiatourandevent.com';
 const FIRESTORE_PROJECT_ID = 'dinq-ethiopia-tour';
 const FIREBASE_API_KEY = 'AIzaSyDIflxzUxyylkYWXc_0zgieUntuG2CmJbA';
 
-type ApiRequest = {
-  method?: string;
-  query: Record<string, string | string[] | undefined>;
-};
-
-type ApiResponse = {
-  setHeader(name: string, value: string): void;
-  status(code: number): ApiResponse;
-  send(body: string): void;
-};
-
 type FirestoreValue = {
   stringValue?: string;
 };
@@ -73,7 +62,7 @@ const getProduct = async (productId: string): Promise<ProductPreview | undefined
   );
   documentUrl.searchParams.set('key', FIREBASE_API_KEY);
 
-  const result = await fetch(documentUrl);
+  const result = await globalThis.fetch(documentUrl);
   if (result.status === 404) return findStaticProduct(productId);
   if (!result.ok) {
     throw new Error(`Firestore returned ${result.status} while loading product metadata`);
@@ -153,31 +142,36 @@ const renderPreview = (product: ProductPreview): string => {
 </html>`;
 };
 
-export default async function handler(request: ApiRequest, response: ApiResponse): Promise<void> {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.setHeader('Allow', 'GET, HEAD');
-    response.status(405).send('Method not allowed');
-    return;
-  }
-
-  const productId = request.query.productId;
-  if (typeof productId !== 'string' || !productId.trim()) {
-    response.status(400).send('A product ID is required');
-    return;
-  }
-
-  try {
-    const product = await getProduct(productId);
-    if (!product) {
-      response.status(404).send('Product not found');
-      return;
+export default {
+  async fetch(request: Request): Promise<Response> {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method not allowed', {
+        status: 405,
+        headers: { Allow: 'GET, HEAD' },
+      });
     }
 
-    response.setHeader('Content-Type', 'text/html; charset=utf-8');
-    response.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
-    response.status(200).send(request.method === 'HEAD' ? '' : renderPreview(product));
-  } catch (error) {
-    console.error('Unable to generate product social preview:', error);
-    response.status(502).send('Unable to load product preview');
-  }
-}
+    const productId = new URL(request.url).searchParams.get('productId');
+    if (!productId?.trim()) {
+      return new Response('A product ID is required', { status: 400 });
+    }
+
+    try {
+      const product = await getProduct(productId);
+      if (!product) {
+        return new Response('Product not found', { status: 404 });
+      }
+
+      return new Response(request.method === 'HEAD' ? null : renderPreview(product), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400',
+        },
+      });
+    } catch (error) {
+      console.error('Unable to generate product social preview:', error);
+      return new Response('Unable to load product preview', { status: 502 });
+    }
+  },
+};
