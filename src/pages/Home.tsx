@@ -250,8 +250,8 @@ export const Home: React.FC = () => {
   
   const founder = EXECUTIVE_TEAM?.[0] || {
     name: 'Zerihun Alemayehu',
-    role: 'Founder & COO',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80',
+    role: 'Chief Executive Officer',
+    image: '/assets/team/ceo.png',
   };
 
   const pillarsToRender = DETAILED_PILLARS.map((pillar, idx) => {
@@ -805,7 +805,7 @@ export const Home: React.FC = () => {
                     </div>
                     <div>
                       <h4 className="font-serif text-base text-[#FFF9F2] tracking-wide">{founder.name}</h4>
-                      <p className="text-[10px] font-semibold text-[#DDAA42] uppercase tracking-wider mt-0.5">Founder & COO</p>
+                      <p className="text-[10px] font-semibold text-[#DDAA42] uppercase tracking-wider mt-0.5">{founder.role}</p>
                     </div>
                   </div>
                   

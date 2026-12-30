@@ -60,23 +60,30 @@ interface StopoverPackage {
 const TEAM_MEMBERS = [
   {
     name: 'Zerihun Alemayehu',
-    role: 'Founder & COO',
+    role: 'Chief Executive Officer',
     bio: 'Tourism Professional • Tour Guide • Journalist • Media & Communication Expert. Over a decade leading complex expeditions across the Simien, Danakil, and Omo basins.',
-    image: '',
+    image: '/assets/team/ceo.png',
     isFounder: true,
   },
   {
-    name: 'Eldana Fikru',
+    name: 'Weyeneshet Mulugeta',
     role: 'Marketing Manager',
     bio: '',
-    image: '/assets/team/eldana.jpeg',
+    image: '/assets/team/weyeneshet-mulugeta.jpeg',
     isFounder: false,
   },
   {
-    name: 'Semegn Tariku',
+    name: 'Eyuel Wasihun',
     role: 'General Manager',
     bio: '',
-    image: '/assets/team/semegn.jpeg',
+    image: '/assets/team/eyuel-wasihun.jpeg',
+    isFounder: false,
+  },
+  {
+    name: 'Birtukan Zerihun',
+    role: 'Manager',
+    bio: '',
+    image: '/assets/team/birtukan-zerihun.png',
     isFounder: false,
   }
 ];
@@ -460,7 +467,7 @@ export const About: React.FC = () => {
           </div>
 
           {/* Leadership Tier with items-start to prevent vertical stretching */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-16 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-16 items-start">
             {TEAM_MEMBERS.map((member, i) => (
               <div key={i} className={`group rounded-[28px] bg-gradient-to-br from-[#271C17] via-[#1D1511] to-[#120D0A] p-6 flex flex-col items-center text-center shadow-2xl hover:-translate-y-2 transition-all duration-300 border ${member.isFounder ? 'border-[#DDAA42] shadow-[0_8px_30px_rgba(221,170,66,0.15)] bg-gradient-to-br from-[#30221A] to-[#120D0A]' : 'border-transparent bg-black/20'}`}>
                 

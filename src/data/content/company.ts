@@ -14,23 +14,31 @@ export interface TeamMember {
 export const EXECUTIVE_TEAM: TeamMember[] = [
   {
     name: 'Zerihun Alemayehu',
-    role: 'Founder & COO',
+    role: 'Chief Executive Officer',
     bio: 'The founder of Dinq Tour & Events, Zerihun Alemayehu brings experience in tourism, tour guiding, media, journalism and communication. He leads the company\'s strategic direction, partnerships, destination development and overall operations.',
+    image: '/assets/team/ceo.png',
     monogram: 'ZA',
   },
   {
-    name: 'Eldana Fikru',
+    name: 'Weyeneshet Mulugeta',
     role: 'Marketing Manager',
-    bio: 'Eldana Fikru leads marketing and brand development, focusing on digital communication, international promotion, customer engagement and building Dinq\'s presence in the global tourism market.',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
-    monogram: 'EF',
+    bio: 'Weyeneshet Mulugeta leads marketing and brand development, focusing on digital communication, international promotion, customer engagement and building Dinq\'s presence in the global tourism market.',
+    image: '/assets/team/weyeneshet-mulugeta.jpeg',
+    monogram: 'WM',
   },
   {
-    name: 'Semegn Tariku',
+    name: 'Eyuel Wasihun',
     role: 'General Manager',
-    bio: 'Semegn Tariku oversees day-to-day management and operational coordination, ensuring that Dinq\'s tours, events and guest experiences are professionally organized and delivered.',
-    image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=800&q=80',
-    monogram: 'ST',
+    bio: 'Eyuel Wasihun oversees day-to-day management and operational coordination, ensuring that Dinq\'s tours, events and guest experiences are professionally organized and delivered.',
+    image: '/assets/team/eyuel-wasihun.jpeg',
+    monogram: 'EW',
+  },
+  {
+    name: 'Birtukan Zerihun',
+    role: 'Manager',
+    bio: 'Birtukan Zerihun supports Dinq\'s management team and operational work across tours, travel services and guest experiences.',
+    image: '/assets/team/birtukan-zerihun.png',
+    monogram: 'BZ',
   },
 ];
 
